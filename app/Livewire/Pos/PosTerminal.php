@@ -57,6 +57,28 @@ class PosTerminal extends Component
         $this->branch = $this->getEffectiveBranch();
         $this->tabs = [$this->makeNewTab()];
         $this->activeTab = 0;
+
+        // "Bán nhanh" từ danh sách sản phẩm: /pos?add={id} mở cửa sổ POS mới đã có sẵn SP trong giỏ.
+        if ($quickId = (int) request()->query('add')) {
+            $this->addToCart($quickId);
+        }
+    }
+
+    // Xem nhanh hóa đơn vừa tạo ngay trong POS (chỉ hóa đơn của mình; admin xem được hết).
+    public ?int $quickInvoiceId = null;
+
+    public function viewInvoice(int $id): void
+    {
+        $inv = \App\Models\Invoice::find($id);
+        $u = auth()->user();
+        if ($inv && $u && ($u->role === 'admin' || (int) $inv->user_id === (int) $u->id)) {
+            $this->quickInvoiceId = $id;
+        }
+    }
+
+    public function closeInvoice(): void
+    {
+        $this->quickInvoiceId = null;
     }
 
     protected function getLockedWorkBranch(): ?string
@@ -1027,10 +1049,6 @@ class PosTerminal extends Component
             ? (int) collect($cart)->sum(fn($item) => $item['commission_amount'] * $item['quantity'])
             : 0;
 
-        $categoryQuery = $this->applyBranchScope(Product::query(), $branch);
-        $brandQuery = $this->applyBranchScope(Product::query(), $branch);
-        $boxCodeQuery = $this->applyBranchScope(Product::query(), $branch);
-
         // Gợi ý thùng chứa nhiều mã của kết quả đang tìm (chỉ khi đang tìm và chưa lọc theo thùng).
         $boxSuggestions = (trim((string) $this->search) !== '' && trim((string) $this->boxCode) === '')
             ? Product::boxSuggestions($this->filteredProductsQuery($branch))
@@ -1058,15 +1076,18 @@ class PosTerminal extends Component
             'currentTab'         => $tab,
             'global_discount_type' => $tab['global_discount_type'] ?? 'vnd',
             'extra_fees'         => $tab['extra_fees'] ?? [],
-            'categories_list'    => $categoryQuery->whereNotNull('category_path')->distinct()->pluck('category_path'),
-            'brands_list'        => $brandQuery->whereNotNull('brand')->distinct()->pluck('brand'),
-            'box_codes_list'     => $boxCodeQuery->whereNotNull('location')->distinct()->pluck('location'),
             'sales_channels'        => self::SALES_CHANNELS,
             'payment_methods'       => self::PAYMENT_METHODS,
             'totalCommission'       => $totalCommission,
             'canReceiveCommission'  => $canReceiveCommission,
             'staffList'             => $canReceiveCommission ? $this->getStaffList() : collect(),
             'lockedWorkBranch'      => $this->getLockedWorkBranch(),
+            'recentInvoices'        => \App\Models\Invoice::with('customer')
+                                          ->where('user_id', auth()->id())
+                                          ->orderByDesc('id')->limit(3)->get(),
+            'quickInvoice'          => $this->quickInvoiceId
+                                          ? \App\Models\Invoice::with(['items', 'customer'])->find($this->quickInvoiceId)
+                                          : null,
         ])->layout('layouts.app');
     }
 }

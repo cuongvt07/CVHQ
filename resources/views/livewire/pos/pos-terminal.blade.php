@@ -1,7 +1,8 @@
 {{-- POS Terminal — thin orchestrator. All sections live in partials/ to keep each compile unit small. --}}
 <div class="flex h-full overflow-hidden flex-col md:flex-row bg-white"
      x-data="{ mobileCartOpen: false, mobileProductPicker: false }"
-     x-on:print-invoice.window="window.open($event.detail.url, '_blank')">
+     x-on:print-invoice.window="window.open($event.detail.url, '_blank')"
+     x-init="if (new URL(location.href).searchParams.has('add')) history.replaceState(null, '', location.pathname)">
 
     {{-- MAIN: Product Gallery (DESKTOP ONLY — hidden on mobile) --}}
     <main class="hidden md:flex flex-1 flex-col min-w-0 bg-white relative overflow-hidden">
@@ -39,5 +40,6 @@
     @include('livewire.pos.partials.mobile-product-picker')
 
     @include('livewire.pos.partials.customer-modal')
+    @include('livewire.pos.partials.quick-invoice-modal')
     @include('livewire.pos.partials.scripts')
 </div>

@@ -82,6 +82,16 @@
                 <a href="{{ route('products.transfers') }}" class="{{ $nav(request()->routeIs('products.transfers*')) }}">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/><path d="m8 19-3-7 3-7"/></svg>
                     <span class="text-sm whitespace-nowrap">Quản lý gửi hàng</span>
+                    @php
+                        // Số phiếu chuyển kho đang vận chuyển chờ nhận (admin: tất cả; nhân viên: gửi tới chi nhánh mình).
+                        $__shipU = auth()->user();
+                        $__shipping = \App\Models\StockTransfer::where('status', 'shipping')
+                            ->when($__shipU && $__shipU->role !== 'admin', fn($q) => $q->where('to_branch', $__shipU->work_branch))
+                            ->count();
+                    @endphp
+                    @if($__shipping > 0)
+                        <span class="ml-auto min-w-[20px] h-5 px-1.5 rounded-full bg-rose-600 text-white text-[11px] font-black leading-5 text-center shadow-sm" title="{{ $__shipping }} phiếu đang vận chuyển — nhớ bấm nhận hàng">{{ $__shipping }}</span>
+                    @endif
                 </a>
             </div>
         </div>

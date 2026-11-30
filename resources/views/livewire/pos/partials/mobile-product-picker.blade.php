@@ -15,7 +15,7 @@
 
         <div class="relative flex-1">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-300"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="text" wire:model.live.debounce.300ms="search"
+            <input type="text" wire:model.live.debounce.250ms="search"
                    placeholder="Tên, mã SKU..."
                    x-init="$nextTick(() => mobileProductPicker && $el.focus())"
                    class="w-full bg-slate-50 border border-slate-200 rounded py-1.5 pl-8 pr-3 text-[12px] focus:outline-none focus:border-electric-blue text-slate-900">

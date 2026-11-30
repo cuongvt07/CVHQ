@@ -311,7 +311,7 @@
                                 @foreach($this->productSuggestions as $product)
                                     <button type="button" wire:click="addProduct({{ $product->id }})" class="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-blue-50 border-b border-slate-50 last:border-0">
                                         @if(!empty($product->images))
-                                            <img src="{{ $product->image_url }}" class="w-8 h-8 rounded-lg object-cover border border-slate-100 shrink-0">
+                                            <x-hover-zoom-img :src="$product->image_url" />
                                         @else
                                             <div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-300 shrink-0">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
@@ -571,7 +571,7 @@
                                 @foreach($this->productSuggestions as $product)
                                     <button type="button" wire:click="addProduct({{ $product->id }})" class="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-blue-50">
                                         @if(!empty($product->images))
-                                            <img src="{{ $product->image_url }}" class="w-8 h-8 rounded-lg object-cover border border-slate-100 shrink-0">
+                                            <x-hover-zoom-img :src="$product->image_url" />
                                         @else
                                             <div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-300 shrink-0">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
@@ -609,6 +609,7 @@
                             <tr class="border-b border-slate-300">
                                 <th class="px-3 py-2 w-9"></th>
                                 <th class="px-3 py-2 text-[11px] font-black text-slate-700 w-14">STT</th>
+                                <th class="px-3 py-2 text-[11px] font-black text-slate-700 w-14">Ảnh</th>
                                 <th class="px-3 py-2 text-[11px] font-black text-slate-700">Mã hàng</th>
                                 <th class="px-3 py-2 text-[11px] font-black text-slate-700">Tên hàng</th>
                                 <th class="px-3 py-2 text-[11px] font-black text-slate-700">ĐVT</th>
@@ -630,6 +631,13 @@
                                         @endunless
                                     </td>
                                     <td class="px-3 py-2 text-xs text-slate-700">{{ $index + 1 }}</td>
+                                    <td class="px-3 py-1">
+                                        @if(!empty($line['image']))
+                                            <x-hover-zoom-img :src="$line['image']" size="w-10 h-10" :big="320" />
+                                        @else
+                                            <div class="w-10 h-10 rounded-lg bg-slate-100"></div>
+                                        @endif
+                                    </td>
                                     <td class="px-3 py-2 text-xs">
                                         <div class="inline-flex items-center gap-1.5">
                                             <span class="font-bold text-electric-blue">{{ $line['sku'] }}</span>
@@ -664,7 +672,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="10" class="py-24 text-center text-sm text-slate-400">Tìm và thêm sản phẩm cần kiểm kho.</td>
+                                    <td colspan="11" class="py-24 text-center text-sm text-slate-400">Tìm và thêm sản phẩm cần kiểm kho.</td>
                                 </tr>
                             @endforelse
                         </tbody>

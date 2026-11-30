@@ -143,6 +143,7 @@ class StockCheckIndex extends Component
         // Vị trí lấy LIVE từ sản phẩm (để giúp người kiểm tìm hàng), không lưu snapshot.
         $productIds = $check->items->pluck('product_id')->filter()->all();
         $locations = Product::whereIn('id', $productIds)->pluck('location', 'id');
+        $images = Product::whereIn('id', $productIds)->get()->mapWithKeys(fn($p) => [$p->id => !empty($p->images) ? $p->image_url : null]);
 
         if ($check->status === 'draft') {
             // Refresh system_quantity từ tồn kho thực tế hiện tại
@@ -154,6 +155,7 @@ class StockCheckIndex extends Component
                 'name' => $item->product_name,
                 'unit' => $item->unit ?: 'Cái',
                 'location' => $locations[$item->product_id] ?? '',
+                'image' => $images[$item->product_id] ?? null,
                 'system_quantity' => (int) ($currentStocks[$item->product_id] ?? $item->system_quantity),
                 // Giữ null nếu trước đó chưa nhập (không tự về 0)
                 'actual_quantity' => $item->actual_quantity === null ? null : (int) $item->actual_quantity,
@@ -174,6 +176,7 @@ class StockCheckIndex extends Component
                 'name' => $item->product_name,
                 'unit' => $item->unit ?: 'Cái',
                 'location' => $locations[$item->product_id] ?? '',
+                'image' => $images[$item->product_id] ?? null,
                 'system_quantity' => (int) $item->system_quantity,
                 'actual_quantity' => (int) $item->actual_quantity,
                 'difference' => (int) $item->difference,
@@ -264,6 +267,7 @@ class StockCheckIndex extends Component
             'name' => $product->name ?: $product->base_name,
             'unit' => $product->unit ?: $product->base_unit_code ?: 'Cái',
             'location' => $product->location ?: '',
+            'image' => !empty($product->images) ? $product->image_url : null,
             'system_quantity' => $systemQty,
             'actual_quantity' => $systemQty,
             'difference' => 0,

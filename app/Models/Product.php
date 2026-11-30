@@ -314,7 +314,7 @@ class Product extends Model
     public static function boxSuggestions($query, int $limit = 4, int $minCount = 2): array
     {
         $tally = [];
-        foreach ((clone $query)->reorder()->whereNotNull('location')->where('location', '!=', '')->limit(3000)->pluck('location') as $loc) {
+        foreach ((clone $query)->reorder()->whereNotNull('location')->where('location', '!=', '')->limit(400)->pluck('location') as $loc) {
             foreach (static::splitLocation($loc) as $token) {
                 $k = mb_strtolower($token);
                 $tally[$k] = ['code' => $tally[$k]['code'] ?? $token, 'count' => ($tally[$k]['count'] ?? 0) + 1];
