@@ -105,7 +105,7 @@
                                 <!-- Existing Images -->
                                 @foreach($this->existingImages as $index => $path)
                                     <div class="relative aspect-square rounded-2xl bg-slate-100 border border-slate-200 overflow-hidden group">
-                                        <img src="{{ Str::startsWith($path, 'http') ? $path : asset('storage/' . $path) }}" class="w-full h-full object-cover">
+                                        <img src="{{ \App\Models\Product::imageUrl((string) $path) }}" class="w-full h-full object-cover">
                                         <button type="button" wire:click="removeImage({{ $index }}, 'existing')" class="absolute top-1 right-1 w-7 h-7 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-md md:opacity-0 md:group-hover:opacity-100 transition-opacity active:scale-90">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
                                         </button>
