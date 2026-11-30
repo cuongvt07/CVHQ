@@ -29,7 +29,7 @@ class SystemSettings extends Component
             abort(403);
         }
 
-        $this->app_name        = SystemSetting::get('app_name', 'CVHQ POS');
+        $this->app_name        = SystemSetting::get('app_name', 'KIOT CVHQ');
         $this->app_logo        = SystemSetting::get('app_logo', '');
 
         $this->shop_name       = SystemSetting::get('shop_name', 'Cửa hàng Cà vạt Hàn Quốc');

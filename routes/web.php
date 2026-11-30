@@ -41,6 +41,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/products', ProductIndex::class)->name('products');
     Route::get('/products/restock', \App\Livewire\Product\RestockPlan::class)->name('products.restock');
     Route::get('/products/restock/print', function () {
+        abort_unless(auth()->user()->hasPermission('restock'), 403, 'Bạn không có quyền xem Dự toán nhập hàng!');
         $ids = array_filter(explode(',', (string) request()->query('ids', '')));
         $products = \App\Models\Product::whereIn('id', $ids)
             ->orderBy('stock_quantity', 'asc')

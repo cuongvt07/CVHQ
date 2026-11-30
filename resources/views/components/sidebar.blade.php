@@ -10,7 +10,7 @@
 
     <!-- Brand + Close button -->
     @php
-        $__appName = \App\Models\SystemSetting::get('app_name', 'CVHQ POS');
+        $__appName = \App\Models\SystemSetting::get('app_name', 'KIOT CVHQ');
         $__appLogo = \App\Models\SystemSetting::logoUrl();
 
         // Kiểu link nav dùng chung: active tô đậm rõ (nền xanh + chữ đậm), thường thì mờ.
@@ -75,13 +75,15 @@
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
                     <span class="text-sm whitespace-nowrap">Kiểm kho</span>
                 </a>
+                @if(auth()->user()?->hasPermission('restock'))
                 <a href="{{ route('products.restock') }}" class="{{ $nav(request()->routeIs('products.restock')) }}">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M12 20v-6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v6"/><path d="M6 18H21"/><path d="M18 18v-4a2 2 0 0 0-2-2h-4"/></svg>
                     <span class="text-sm whitespace-nowrap">Dự toán nhập hàng</span>
                 </a>
+                @endif
                 <a href="{{ route('products.transfers') }}" class="{{ $nav(request()->routeIs('products.transfers*')) }}">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/><path d="m8 19-3-7 3-7"/></svg>
-                    <span class="text-sm whitespace-nowrap">Quản lý gửi hàng</span>
+                    <span class="text-sm whitespace-nowrap">Gửi hàng chi nhánh</span>
                     @php
                         // Số phiếu chuyển kho đang vận chuyển chờ nhận (admin: tất cả; nhân viên: gửi tới chi nhánh mình).
                         $__shipU = auth()->user();

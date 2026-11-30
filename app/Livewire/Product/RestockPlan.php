@@ -13,7 +13,7 @@ class RestockPlan extends Component
 
     protected function getModuleKey(): string
     {
-        return 'products';
+        return 'restock';
     }
 
     public function mount(): void

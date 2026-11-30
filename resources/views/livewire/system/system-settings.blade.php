@@ -15,7 +15,7 @@
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tên hiển thị hệ thống</label>
                     <input wire:model="app_name" type="text"
                            class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-electric-blue/30 focus:border-electric-blue"
-                           placeholder="VD: CVHQ POS">
+                           placeholder="VD: KIOT CVHQ">
                     <p class="text-[11px] text-slate-400 mt-1">Hiển thị trên thanh bên (sidebar) và tiêu đề trình duyệt.</p>
                     @error('app_name')<p class="text-xs text-rose-500 mt-1">{{ $message }}</p>@enderror
                 </div>

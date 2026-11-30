@@ -265,6 +265,7 @@ class UserIndex extends Component
                     'product.delete' => 'Xóa sản phẩm'
                 ]
             ],
+            'restock' => ['label' => 'Dự toán nhập hàng', 'actions' => []],
             'categories' => ['label' => 'Danh mục', 'actions' => []],
             'commissions' => [
                 'label' => 'Bảng hoa hồng',
