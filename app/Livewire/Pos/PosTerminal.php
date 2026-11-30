@@ -326,12 +326,10 @@ class PosTerminal extends Component
             ->when($this->search, function ($query) {
                 $keywords = array_filter(explode(' ', $this->search));
                 foreach ($keywords as $keyword) {
+                    // Ô tìm chỉ tìm Mã (SKU) + Tên; mã thùng đã có ô lọc riêng.
                     $query->where(function ($q) use ($keyword) {
-                        $q->where('name', 'like', "%{$keyword}%")
-                          ->orWhere('base_name', 'like', "%{$keyword}%")
-                          ->orWhere('sku', 'like', "%{$keyword}%")
-                          ->orWhere('brand', 'like', "%{$keyword}%")
-                          ->orWhere('location', 'like', "%{$keyword}%");
+                        $q->where('sku', 'like', "%{$keyword}%")
+                          ->orWhere('name', 'like', "%{$keyword}%");
                     });
                 }
                 $query->orderByRaw('CASE

@@ -1504,21 +1504,21 @@ class ProductIndex extends Component
                 $keywords = array_filter(explode(' ', $this->search));
                 foreach ($keywords as $keyword) {
                     $query->where(function ($q) use ($keyword) {
-                        $q->whereRaw("sku REGEXP ?", ['(^|[^0-9])' . $keyword . '([^0-9]|$)'])
-                            ->orWhereRaw("location REGEXP ?", ['(^|[^0-9])' . $keyword . '([^0-9]|$)'])
-                            ->orWhereRaw("name REGEXP ?", ['(^|[^0-9])' . $keyword . '([^0-9]|$)'])
-                            ->orWhereRaw("brand REGEXP ?", ['(^|[^0-9])' . $keyword . '([^0-9]|$)']);
+                        // LIKE trước (rẻ) để loại nhanh dòng không chứa từ khóa, rồi mới REGEXP kiểm ranh giới số.
+                        $re = '(^|[^0-9])' . $keyword . '([^0-9]|$)';
+                        $like = '%' . addcslashes($keyword, '%_\\') . '%';
+                        $q->where(fn($w) => $w->where('sku', 'like', $like)->whereRaw('sku REGEXP ?', [$re]))
+                            ->orWhere(fn($w) => $w->where('name', 'like', $like)->whereRaw('name REGEXP ?', [$re]));
                     });
                 }
 
                 if (!$hasManualSort) {
                     $query->orderByRaw("CASE
                         WHEN sku = ? THEN 1
-                        WHEN location = ? THEN 2
-                        WHEN sku LIKE ? THEN 3
-                        WHEN name LIKE ? THEN 4
-                        ELSE 5
-                    END", [$this->search, $this->search, $this->search . '%', $this->search . '%']);
+                        WHEN sku LIKE ? THEN 2
+                        WHEN name LIKE ? THEN 3
+                        ELSE 4
+                    END", [$this->search, $this->search . '%', $this->search . '%']);
                 }
             })
             ->when($this->showSelectedOnly, function ($query) {

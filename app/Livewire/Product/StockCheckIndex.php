@@ -599,11 +599,11 @@ class StockCheckIndex extends Component
                 foreach ($keywords as $keyword) {
                     $query->where(function ($q) use ($keyword) {
                         $pattern = '(^|[^0-9])' . $keyword . '([^0-9]|$)';
-                        $q->whereRaw("sku REGEXP ?", [$pattern])
-                            ->orWhereRaw("name REGEXP ?", [$pattern])
-                            ->orWhereRaw("base_name REGEXP ?", [$pattern])
-                            ->orWhereRaw("location REGEXP ?", [$pattern])
-                            ->orWhereRaw("brand REGEXP ?", [$pattern]);
+                        // Chỉ tìm mã/tên/thùng; LIKE (rẻ) loại trước, REGEXP chỉ chạy trên dòng còn lại.
+                        $like = '%' . addcslashes($keyword, '%_\\') . '%';
+                        $q->where(fn($w) => $w->where('sku', 'like', $like)->whereRaw("sku REGEXP ?", [$pattern]))
+                            ->orWhere(fn($w) => $w->where('name', 'like', $like)->whereRaw("name REGEXP ?", [$pattern]))
+                            ->orWhere(fn($w) => $w->where('location', 'like', $like)->whereRaw("location REGEXP ?", [$pattern]));
                     });
                 }
             })
@@ -611,13 +611,10 @@ class StockCheckIndex extends Component
                 WHEN sku = ? THEN 1
                 WHEN sku LIKE ? THEN 2
                 WHEN name = ? THEN 3
-                WHEN base_name = ? THEN 4
-                WHEN name LIKE ? THEN 5
-                WHEN base_name LIKE ? THEN 6
-                WHEN location = ? THEN 7
-                WHEN brand = ? THEN 8
-                ELSE 9
-            END", [$search, $search . '%', $search, $search, $search . '%', $search . '%', $search, $search])
+                WHEN name LIKE ? THEN 4
+                WHEN location = ? THEN 5
+                ELSE 6
+            END", [$search, $search . '%', $search, $search . '%', $search])
             ->limit(12)
             ->get();
     }

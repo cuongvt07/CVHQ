@@ -106,9 +106,8 @@ class RestockPlan extends Component
                 $keywords = array_filter(explode(' ', $this->search));
                 foreach ($keywords as $keyword) {
                     $query->where(function($q) use ($keyword) {
-                        $q->where('name', 'like', "%{$keyword}%")
-                          ->orWhere('sku', 'like', "%{$keyword}%")
-                          ->orWhere('brand', 'like', "%{$keyword}%");
+                        $q->where('sku', 'like', "%{$keyword}%")
+                          ->orWhere('name', 'like', "%{$keyword}%");
                     });
                 }
             })

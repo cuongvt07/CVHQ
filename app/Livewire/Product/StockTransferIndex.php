@@ -376,7 +376,6 @@ class StockTransferIndex extends Component
         $results = Product::query()
             ->where(function ($q) {
                 $q->where('sku', 'like', "%{$this->productSearch}%")
-                  ->orWhere('base_name', 'like', "%{$this->productSearch}%")
                   ->orWhere('name', 'like', "%{$this->productSearch}%");
             })
             ->when($fromIsSg, fn($q) => $q->where('sku', 'like', 'Z%'))
@@ -768,7 +767,6 @@ class StockTransferIndex extends Component
                 $kw = trim($this->suggestionSearch);
                 $q->where(function ($w) use ($kw) {
                     $w->where('sku', 'like', "%{$kw}%")
-                      ->orWhere('base_name', 'like', "%{$kw}%")
                       ->orWhere('name', 'like', "%{$kw}%");
                 });
             })

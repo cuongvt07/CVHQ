@@ -333,9 +333,11 @@ class ProductCommission extends Component
             ->when($this->search, function($query) {
                 $query->where(function($q) {
                     $search = $this->search;
-                    $q->whereRaw("sku REGEXP ?", ['(^|[^0-9])' . $search . '([^0-9]|$)'])
-                      ->orWhereRaw("location REGEXP ?", ['(^|[^0-9])' . $search . '([^0-9]|$)'])
-                      ->orWhereRaw("name REGEXP ?", ['(^|[^0-9])' . $search . '([^0-9]|$)']);
+                    $re = '(^|[^0-9])' . $search . '([^0-9]|$)';
+                    $like = '%' . addcslashes($search, '%_\\') . '%';
+                    $q->where(fn($w) => $w->where('sku', 'like', $like)->whereRaw("sku REGEXP ?", [$re]))
+                      ->orWhere(fn($w) => $w->where('location', 'like', $like)->whereRaw("location REGEXP ?", [$re]))
+                      ->orWhere(fn($w) => $w->where('name', 'like', $like)->whereRaw("name REGEXP ?", [$re]));
                 });
 
                 $query->orderByRaw("CASE 
@@ -361,9 +363,11 @@ class ProductCommission extends Component
             ->when($this->search, function($query) {
                 $query->where(function($q) {
                     $search = $this->search;
-                    $q->whereRaw("sku REGEXP ?", ['(^|[^0-9])' . $search . '([^0-9]|$)'])
-                      ->orWhereRaw("location REGEXP ?", ['(^|[^0-9])' . $search . '([^0-9]|$)'])
-                      ->orWhereRaw("name REGEXP ?", ['(^|[^0-9])' . $search . '([^0-9]|$)']);
+                    $re = '(^|[^0-9])' . $search . '([^0-9]|$)';
+                    $like = '%' . addcslashes($search, '%_\\') . '%';
+                    $q->where(fn($w) => $w->where('sku', 'like', $like)->whereRaw("sku REGEXP ?", [$re]))
+                      ->orWhere(fn($w) => $w->where('location', 'like', $like)->whereRaw("location REGEXP ?", [$re]))
+                      ->orWhere(fn($w) => $w->where('name', 'like', $like)->whereRaw("name REGEXP ?", [$re]));
                 });
 
                 $query->orderByRaw("CASE 

@@ -50,9 +50,10 @@
                 if (n) n.show = true;
             });
 
+            // Thông báo dài thì giữ lâu hơn để kịp đọc hết.
             setTimeout(() => {
                 this.remove(e.timeStamp);
-            }, 3000);
+            }, 3000 + Math.min(4000, (e.detail.message || '').length * 40));
         },
         remove(id) {
             let n = this.notifications.find(n => n.id === id);
@@ -65,7 +66,7 @@
         }
      }" 
      @notify.window="add($event)"
-     class="fixed top-6 right-6 z-[9999] flex flex-col gap-2 pointer-events-none w-64">
+     class="fixed top-6 right-6 z-[9999] flex flex-col gap-2 pointer-events-none w-72 max-w-[calc(100vw-2rem)]">
     
     <template x-for="n in notifications" :key="n.id">
         <div x-show="n.show"
@@ -77,7 +78,7 @@
              x-transition:leave-end="opacity-0 translate-x-8 scale-95"
              class="pointer-events-auto relative group">
             
-            <div class="glass-card p-2.5 border border-white/20 shadow-xl overflow-hidden rounded-xl flex items-center gap-2 bg-white/90">
+            <div class="glass-card p-2.5 border border-white/20 shadow-xl overflow-hidden rounded-xl flex items-start gap-2 bg-white/90">
                 <!-- Status Icon (Smaller) -->
                 <div class="shrink-0">
                     <template x-if="n.type === 'success'">
@@ -99,7 +100,7 @@
 
                 <!-- Content (Smaller Text) -->
                 <div class="flex-1 min-w-0">
-                    <p class="text-[11px] font-bold text-slate-800 leading-tight truncate" x-text="n.message"></p>
+                    <p class="text-[11px] font-bold text-slate-800 leading-snug whitespace-normal break-words" x-text="n.message"></p>
                 </div>
 
                 <!-- Close Button (Smaller) -->
