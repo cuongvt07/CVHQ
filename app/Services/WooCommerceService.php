@@ -158,6 +158,24 @@ class WooCommerceService
             return ['ok' => false, 'error' => 'WooCommerce chưa cấu hình', 'rows' => []];
         }
 
+        // Chống 2 người bấm đồng bộ cùng lúc (ghi chồng nhau) + không bị PHP cắt ngang giữa chừng vì quá thời gian.
+        if (!\Illuminate\Support\Facades\Cache::add('wp_stock_sync_running', 1, 300)) {
+            return ['ok' => false, 'error' => 'Đang có người đồng bộ khác, đợi vài phút rồi thử lại', 'rows' => []];
+        }
+        @set_time_limit(300);
+
+        try {
+            return $this->runStockSync();
+        } catch (\Throwable $e) {
+            // Mất mạng/timeout... -> trả lỗi rõ ràng thay vì văng 500 (đồng bộ là idempotent, chạy lại được).
+            return ['ok' => false, 'error' => 'Lỗi kết nối WooCommerce: ' . $e->getMessage(), 'rows' => []];
+        } finally {
+            \Illuminate\Support\Facades\Cache::forget('wp_stock_sync_running');
+        }
+    }
+
+    protected function runStockSync(): array
+    {
         // 1) Lấy toàn bộ SP trên WC (id, sku, stock_status) -> map theo SKU (chuẩn hoá hoa/thường).
         $wpBySku = [];
         for ($page = 1; $page <= 100; $page++) {
@@ -169,10 +187,8 @@ class WooCommerceService
                     '_ts'      => uniqid(), // phá cache đọc của WC -> lấy trạng thái mới nhất
                 ]);
             if (!$resp->successful()) {
-                if ($page === 1) {
-                    return ['ok' => false, 'error' => 'Lỗi lấy sản phẩm WC (HTTP ' . $resp->status() . ')', 'rows' => []];
-                }
-                break;
+                // Lấy thiếu danh sách (kể cả lỗi ở trang sau) -> DỪNG, chưa cập nhật gì (tránh đồng bộ dở dang).
+                return ['ok' => false, 'error' => 'Lỗi lấy sản phẩm WC trang ' . $page . ' (HTTP ' . $resp->status() . ') — chưa cập nhật gì', 'rows' => []];
             }
             $batch = $resp->json() ?: [];
             if (empty($batch)) break;
@@ -225,17 +241,42 @@ class WooCommerceService
                 'wp_from'     => $current,
                 'wp_to'       => $desired,
                 'changed'     => $changed,
+                'wp_id'       => $wp['id'],
             ];
         }
 
-        // 3) Cập nhật hàng loạt lên WC (chunk 100 theo /products/batch).
+        // 3) Cập nhật hàng loạt lên WC (chunk 100 theo /products/batch). Ghi nhận SP nào THỰC SỰ cập nhật thành công.
+        $failed = [];
         foreach (array_chunk($updates, 100) as $chunk) {
             $resp = Http::withBasicAuth($this->key, $this->secret)->timeout(60)
                 ->post($this->url . '/wp-json/wc/v3/products/batch', ['update' => $chunk]);
             if (!$resp->successful()) {
-                return ['ok' => false, 'error' => 'Lỗi cập nhật WC (HTTP ' . $resp->status() . ')', 'rows' => $rows,
-                    'matched' => count($rows), 'changed' => count($updates)];
+                foreach ($chunk as $u) {
+                    $failed[$u['id']] = true;
+                }
+                continue;
             }
+            // WC trả 200 nhưng từng SP có thể lỗi riêng (có khóa "error").
+            foreach ((array) $resp->json('update') as $item) {
+                if (!empty($item['error']) && !empty($item['id'])) {
+                    $failed[(int) $item['id']] = true;
+                }
+            }
+        }
+
+        foreach ($rows as &$r) {
+            if ($r['changed'] && isset($failed[$r['wp_id']])) {
+                $r['changed'] = false;
+                $r['failed'] = true;
+            }
+        }
+        unset($r);
+
+        $okCount = count($updates) - count($failed);
+        if ($failed) {
+            return ['ok' => false, 'matched' => count($rows), 'changed' => $okCount, 'rows' => $rows,
+                'error' => 'Cập nhật được ' . $okCount . '/' . count($updates) . ' SP, ' . count($failed)
+                    . ' SP lỗi — bấm đồng bộ lại để cập nhật nốt (chạy lại an toàn)'];
         }
 
         return ['ok' => true, 'matched' => count($rows), 'changed' => count($updates), 'rows' => $rows];
