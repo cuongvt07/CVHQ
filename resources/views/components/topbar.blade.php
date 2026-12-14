@@ -205,10 +205,30 @@
                     return $__notifs->values()->all();
                 }));
 
+                // Cảnh báo đồng bộ WP lỗi (lần chạy gần nhất chưa thành công) -> luôn nằm trên cùng cho tới khi đồng bộ lại OK.
+                try {
+                    if (auth()->user()?->hasPermission('products')) {
+                        $__syncAlert = \App\Models\SystemSetting::get('wp_sync_alert');
+                        if (is_array($__syncAlert) && !empty($__syncAlert['message'])) {
+                            $__notifs = collect([[
+                                'tab'   => 'wp_sync',
+                                'type'  => 'error',
+                                'title' => 'Đồng bộ tồn WP bị LỖI — cần đồng bộ lại',
+                                'desc'  => $__syncAlert['message'] . ' (vào Sản phẩm → bấm đồng bộ WP để chạy lại)',
+                                'time'  => \Illuminate\Support\Carbon::createFromTimestamp((int) ($__syncAlert['at'] ?? time()))->diffForHumans(),
+                                'sort'  => 9999999999,
+                                'url'   => route('products'),
+                            ]])->concat($__notifs)->values();
+                        }
+                    }
+                } catch (\Throwable $e) {
+                }
+
                 $__notifCount = $__notifs->count();
                 $__tabs = [
                     'all'         => ['label' => 'Tất cả', 'count' => $__notifCount],
                     'wp'          => ['label' => 'Đơn Mail', 'count' => $__notifs->where('tab', 'wp')->count()],
+                    'wp_sync'     => ['label' => 'Đồng bộ WP', 'count' => $__notifs->where('tab', 'wp_sync')->count()],
                     'invoice'     => ['label' => 'Hóa đơn', 'count' => $__notifs->where('tab', 'invoice')->count()],
                     'stock'       => ['label' => 'Tồn kho', 'count' => $__notifs->where('tab', 'stock')->count()],
                     'product'     => ['label' => 'Hàng hóa', 'count' => $__notifs->where('tab', 'product')->count()],

@@ -165,13 +165,29 @@ class WooCommerceService
         @set_time_limit(300);
 
         try {
-            return $this->runStockSync();
+            $result = $this->runStockSync();
         } catch (\Throwable $e) {
             // Mất mạng/timeout... -> trả lỗi rõ ràng thay vì văng 500 (đồng bộ là idempotent, chạy lại được).
-            return ['ok' => false, 'error' => 'Lỗi kết nối WooCommerce: ' . $e->getMessage(), 'rows' => []];
+            $result = ['ok' => false, 'error' => 'Lỗi kết nối WooCommerce: ' . $e->getMessage(), 'rows' => []];
         } finally {
             \Illuminate\Support\Facades\Cache::forget('wp_stock_sync_running');
         }
+
+        // Lỗi -> ghi lại để hiện trong chuông thông báo (nhắc đồng bộ lại); thành công -> xóa cảnh báo cũ.
+        try {
+            if ($result['ok'] ?? false) {
+                \App\Models\SystemSetting::where('key', 'wp_sync_alert')->delete();
+            } else {
+                \App\Models\SystemSetting::set('wp_sync_alert', [
+                    'message' => (string) ($result['error'] ?? 'Lỗi không rõ'),
+                    'at'      => now()->timestamp,
+                ], 'Cảnh báo đồng bộ tồn WP gần nhất (hiện ở chuông thông báo)');
+            }
+        } catch (\Throwable $e) {
+            // không để lỗi ghi cảnh báo làm hỏng kết quả đồng bộ
+        }
+
+        return $result;
     }
 
     protected function runStockSync(): array
