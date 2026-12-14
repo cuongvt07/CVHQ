@@ -1,5 +1,5 @@
 {{-- POS Cart Items: compact row layout (STT, image, name+SKU, price+qty inline) --}}
-<div class="flex-1 min-h-0 overflow-y-auto px-1.5 py-1 flex flex-col gap-0.5 custom-scrollbar bg-slate-50/30">
+<div class="flex-1 min-h-0 overflow-y-auto px-1.5 py-1.5 flex flex-col gap-2 custom-scrollbar bg-slate-50/30">
     @if(count($cart) === 0)
         <div class="flex-1 flex flex-col items-center justify-center text-center opacity-40 py-8">
             <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mb-2 text-slate-200"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
@@ -13,10 +13,10 @@
                 $__priceHigher = $__priceEdited && (int) $item['sale_price'] > $__orig;
             @endphp
             <div wire:key="cart-item-{{ $item['id'] }}" x-data="{ editPrice: false }"
-                 class="group/item px-1.5 py-1 rounded border relative
+                 class="group/item px-2 py-1.5 rounded-lg border-2 shadow-sm relative
                         {{ $__priceEdited
                             ? 'bg-amber-50/60 border-amber-200 ring-1 ring-amber-200/50'
-                            : 'bg-white border-slate-100' }}">
+                            : 'bg-white border-slate-200' }}">
 
                 <div class="flex items-center gap-2">
                     {{-- STT --}}
@@ -51,11 +51,11 @@
 
                     {{-- Name + SKU + Vị trí --}}
                     <div class="flex-1 min-w-0">
-                        <h4 class="text-[11px] font-bold text-slate-800 truncate leading-tight">{{ $item['name'] }}</h4>
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-[9px] font-mono text-slate-400">{{ $item['sku'] ?? '—' }}</span>
+                        <h4 class="text-[12px] font-bold text-slate-800 line-clamp-2 leading-snug" title="{{ $item['name'] }}">{{ $item['name'] }}</h4>
+                        <div class="flex flex-wrap items-center gap-2 mt-1">
+                            <span class="text-[11px] font-mono font-bold text-slate-600 bg-slate-100 border border-slate-200 px-1.5 py-px rounded">{{ $item['sku'] ?? '—' }}</span>
                             @if(!empty($item['location']))
-                                <span class="text-[9px] font-medium text-emerald-600 bg-emerald-50 px-1 py-px rounded" title="{{ $item['location'] }}">{{ \App\Models\Product::formatLocationHtml($item['location'], 2) }}</span>
+                                <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-300 px-1.5 py-px rounded" title="{{ $item['location'] }}">{{ \App\Models\Product::formatLocationHtml($item['location'], 2) }}</span>
                             @endif
                         </div>
                     </div>
@@ -70,23 +70,23 @@
                 {{-- Chọn thùng muốn trừ hàng (1 SP có thể để ở nhiều thùng) --}}
                 @php $__boxes = $cartBoxes[$item['id']] ?? []; @endphp
                 @if(!empty($__boxes))
-                    <div class="flex flex-wrap items-center gap-1 mt-0.5 pl-7">
-                        <span class="text-[8px] font-black uppercase tracking-wider text-slate-400">Ưu tiên trừ thùng:</span>
+                    <div class="flex flex-wrap items-center gap-1.5 mt-1.5 pl-7">
+                        <span class="text-[9px] font-black uppercase tracking-wider text-slate-500 w-full">Ưu tiên trừ thùng:</span>
                         @foreach($__boxes as $__b)
                             @php $__sel = ($item['box_code'] ?? null) === $__b['code']; @endphp
                             <button type="button" wire:click="setCartBox({{ $item['id'] }}, @js($__b['code']))" @disabled($__b['qty'] <= 0 && !$__sel)
                                     title="{{ $__b['root'] ? 'Thùng gốc' : 'Thùng phụ' }} — còn {{ $__b['qty'] }}"
-                                    class="inline-flex items-center gap-1 rounded border px-1.5 py-px text-[10px] transition-colors disabled:opacity-40 disabled:cursor-not-allowed
+                                    class="inline-flex items-center gap-2 rounded-lg border-2 pl-2 pr-1 py-0.5 text-[11px] transition-colors disabled:opacity-40 disabled:cursor-not-allowed
                                            {{ $__sel ? 'border-electric-blue bg-electric-blue text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-electric-blue/50' }}">
                                 <span class="{{ $__b['root'] ? 'font-black' : 'font-semibold' }}">{{ $__b['code'] }}</span>
-                                <b class="{{ $__sel ? 'text-white' : ($__b['qty'] > 0 ? 'text-emerald-600' : 'text-slate-400') }}">{{ $__b['qty'] }}</b>
+                                <b class="min-w-[1.5rem] text-center rounded-md px-1.5 py-px {{ $__sel ? 'bg-white text-electric-blue' : ($__b['qty'] > 0 ? 'bg-emerald-50 border border-emerald-400 text-emerald-700' : 'bg-slate-100 text-slate-400') }}">{{ $__b['qty'] }}</b>
                             </button>
                         @endforeach
                     </div>
                 @endif
 
                 {{-- Second row: Qty | Price (click edit) | Discount | Line total --}}
-                <div class="flex items-center gap-1 mt-0.5 pl-7">
+                <div class="flex items-center gap-1.5 mt-1.5 pl-7">
                     {{-- Qty controls --}}
                     <div class="flex items-center bg-slate-100 rounded p-0.5 shrink-0">
                         <button wire:click="updateQuantity({{ $item['id'] }}, -1)" class="w-5 h-5 flex items-center justify-center text-slate-400 hover:text-red-500 transition-all">
