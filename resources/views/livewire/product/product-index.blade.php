@@ -570,8 +570,8 @@ Bán nhanh
                                                 <span class="font-bold {{ in_array($h->type, ['Sale','Cancel']) ? 'text-rose-600' : 'text-emerald-600' }}">
                                                     {{ $h->quantity_change > 0 ? '+' : '' }}{{ $h->quantity_change }}
                                                 </span>
-                                                @if(in_array($h->type, ['Sale','Cancel']) && $h->reference_id && $h->reference_code)
-                                                    <a href="{{ route('invoices.detail', $h->reference_id) }}" target="_blank" rel="noopener" class="text-slate-400 text-[9px] truncate hover:text-electric-blue hover:underline">{{ $h->reference_code }}</a>
+                                                @if($h->reference_url)
+                                                    <a href="{{ $h->reference_url }}" target="_blank" rel="noopener" class="text-slate-400 text-[9px] truncate hover:text-electric-blue hover:underline">{{ $h->reference_code }}</a>
                                                 @else
                                                     <span class="text-slate-400 text-[9px] truncate">{{ $h->reference_code ?: $h->type }}</span>
                                                 @endif
@@ -899,8 +899,8 @@ Bán nhanh
                                                                     </span>
                                                                 </td>
                                                                 <td class="px-4 py-3 font-mono text-[10px]">
-                                                                    @if(in_array($history->type, ['Sale','Cancel']) && $history->reference_id && $history->reference_code)
-                                                                        <a href="{{ route('invoices.detail', $history->reference_id) }}" target="_blank" rel="noopener" class="hover:text-electric-blue hover:underline">{{ $history->reference_code }}</a>
+                                                                    @if($history->reference_url)
+                                                                        <a href="{{ $history->reference_url }}" target="_blank" rel="noopener" class="hover:text-electric-blue hover:underline">{{ $history->reference_code }}</a>
                                                                     @else
                                                                         {{ $history->reference_code ?: '-' }}
                                                                     @endif

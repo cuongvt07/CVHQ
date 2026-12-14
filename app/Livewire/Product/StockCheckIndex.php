@@ -261,7 +261,8 @@ class StockCheckIndex extends Component
         $product = Product::findOrFail($productId);
         $systemQty = (int) $product->stock_quantity;
 
-        $this->lines[] = [
+        // Sản phẩm thêm sau nổi lên ĐẦU danh sách (khỏi phải cuộn xuống cuối mỗi lần thêm).
+        array_unshift($this->lines, [
             'product_id' => $product->id,
             'sku' => $product->sku,
             'name' => $product->name ?: $product->base_name,
@@ -272,7 +273,7 @@ class StockCheckIndex extends Component
             'actual_quantity' => $systemQty,
             'difference' => 0,
             'difference_value' => 0,
-        ];
+        ]);
 
         $this->logCheckAction('add_product', [
             'product' => $product,

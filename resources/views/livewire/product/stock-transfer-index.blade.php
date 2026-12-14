@@ -70,7 +70,7 @@
             {{-- Mobile cards --}}
             <div class="md:hidden space-y-2">
                 @forelse($transfers as $tr)
-                <div wire:key="tr-card-{{ $tr->id }}" class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm">
+                <div wire:key="tr-card-{{ $tr->id }}" wire:click="editTransfer({{ $tr->id }})" class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm cursor-pointer active:bg-slate-50">
                     <div class="flex items-start justify-between mb-2">
                         <div>
                             <div class="text-sm font-black text-slate-900">{{ $tr->code }}</div>
@@ -88,11 +88,11 @@
                         <span class="text-slate-400">· {{ $tr->items_count ?? 0 }} sản phẩm</span>
                     </div>
                     <div class="flex gap-2">
-                        <button wire:click="editTransfer({{ $tr->id }})" class="flex-1 py-1.5 bg-slate-100 text-slate-700 text-xs font-bold rounded-lg hover:bg-slate-200 transition-colors">Mở</button>
-                        <a href="{{ route('products.transfer.print', $tr->id) }}" target="_blank"
+                        <button wire:click.stop="editTransfer({{ $tr->id }})" class="flex-1 py-1.5 bg-slate-100 text-slate-700 text-xs font-bold rounded-lg hover:bg-slate-200 transition-colors">Mở</button>
+                        <a href="{{ route('products.transfer.print', $tr->id) }}" target="_blank" onclick="event.stopPropagation()"
                            class="px-3 py-1.5 bg-slate-100 text-slate-600 text-xs font-bold rounded-lg hover:bg-slate-200 transition-colors">In</a>
                         @if(!in_array($tr->status, ['completed', 'confirmed']))
-                        <button wire:click="deleteTransfer({{ $tr->id }})" wire:confirm="Xóa phiếu {{ $tr->code }}?{{ in_array($tr->status, ['shipping','received']) ? ' Tồn kho nguồn đã trừ sẽ được hoàn lại.' : '' }}"
+                        <button wire:click.stop="deleteTransfer({{ $tr->id }})" wire:confirm="Xóa phiếu {{ $tr->code }}?{{ in_array($tr->status, ['shipping','received']) ? ' Tồn kho nguồn đã trừ sẽ được hoàn lại.' : '' }}"
                                 class="px-3 py-1.5 bg-rose-50 text-rose-500 text-xs font-bold rounded-lg hover:bg-rose-100 transition-colors">Xóa</button>
                         @endif
                     </div>
@@ -122,7 +122,7 @@
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse($transfers as $tr)
-                        <tr wire:key="tr-row-{{ $tr->id }}" class="hover:bg-slate-50 transition-colors">
+                        <tr wire:key="tr-row-{{ $tr->id }}" wire:click="editTransfer({{ $tr->id }})" class="hover:bg-blue-50/60 transition-colors cursor-pointer">
                             <td class="px-4 py-3 text-sm font-black text-slate-900">{{ $tr->code }}</td>
                             <td class="px-4 py-3">
                                 <div class="flex items-center gap-1.5 text-xs font-bold">
@@ -142,11 +142,11 @@
                             </td>
                             <td class="px-4 py-3">
                                 <div class="flex items-center justify-center gap-2">
-                                    <button wire:click="editTransfer({{ $tr->id }})" class="text-xs font-bold text-electric-blue hover:underline">Mở</button>
-                                    <a href="{{ route('products.transfer.print', $tr->id) }}" target="_blank"
+                                    <button wire:click.stop="editTransfer({{ $tr->id }})" class="text-xs font-bold text-electric-blue hover:underline">Mở</button>
+                                    <a href="{{ route('products.transfer.print', $tr->id) }}" target="_blank" onclick="event.stopPropagation()"
                                        class="text-xs font-bold text-slate-500 hover:text-slate-900">In</a>
                                     @if(!in_array($tr->status, ['completed', 'confirmed']))
-                                    <button wire:click="deleteTransfer({{ $tr->id }})" wire:confirm="Xóa phiếu {{ $tr->code }}?{{ in_array($tr->status, ['shipping','received']) ? ' Tồn kho nguồn đã trừ sẽ được hoàn lại.' : '' }}"
+                                    <button wire:click.stop="deleteTransfer({{ $tr->id }})" wire:confirm="Xóa phiếu {{ $tr->code }}?{{ in_array($tr->status, ['shipping','received']) ? ' Tồn kho nguồn đã trừ sẽ được hoàn lại.' : '' }}"
                                             class="text-xs font-bold text-rose-400 hover:text-rose-600">Xóa</button>
                                     @endif
                                 </div>

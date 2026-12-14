@@ -319,7 +319,12 @@
                                         @endif
                                         <div class="min-w-0 flex-1">
                                             <div class="text-xs font-bold text-slate-900 truncate">{{ $product->name }}</div>
-                                            <div class="text-[10px] text-electric-blue font-mono">{{ $product->sku }}</div>
+                                            <div class="flex items-center gap-1.5">
+                                                <span class="text-[10px] text-electric-blue font-mono">{{ $product->sku }}</span>
+                                                @if(!empty($product->location))
+                                                    <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-px rounded">{{ \App\Models\Product::formatLocationHtml($product->location, 3) }}</span>
+                                                @endif
+                                            </div>
                                         </div>
                                         <div class="text-xs font-black text-slate-700 shrink-0">{{ number_format($product->stock_quantity) }}</div>
                                     </button>
@@ -336,6 +341,7 @@
                         <div class="flex items-center gap-1.5">
                             <span class="text-sm font-black text-slate-900 shrink-0" x-text="$wire.lines[mobileDetail]?.sku ?? ''"></span>
                             <span class="text-xs text-slate-400 truncate" x-text="$wire.lines[mobileDetail]?.name ?? ''"></span>
+                            <span class="shrink-0 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-px rounded" x-show="$wire.lines[mobileDetail]?.location" x-text="$wire.lines[mobileDetail]?.location"></span>
                         </div>
                         <div class="text-[10px] text-slate-400 truncate">
                             {{ $code ?: 'Phiếu mới' }} · {{ $creatorName ?: '—' }}@if($createdAtLabel) · {{ $createdAtLabel }}@endif · {{ $branch === 'sg' ? 'SG' : 'HN' }}
@@ -579,7 +585,12 @@
                                         @endif
                                         <div class="min-w-0 flex-1">
                                             <div class="text-xs font-bold text-slate-900 truncate">{{ $product->name }}</div>
-                                            <div class="text-[10px] text-electric-blue font-mono">{{ $product->sku }}</div>
+                                            <div class="flex items-center gap-1.5">
+                                                <span class="text-[10px] text-electric-blue font-mono">{{ $product->sku }}</span>
+                                                @if(!empty($product->location))
+                                                    <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-px rounded">{{ \App\Models\Product::formatLocationHtml($product->location, 3) }}</span>
+                                                @endif
+                                            </div>
                                         </div>
                                         <div class="text-xs font-black text-slate-700">{{ number_format($product->stock_quantity) }}</div>
                                     </button>
@@ -651,7 +662,7 @@
                                     <td class="px-3 py-2 text-xs text-slate-600">{{ $line['unit'] }}</td>
                                     <td class="px-3 py-2 text-xs" title="{{ $line['location'] ?? '' }}">
                                         @if(!empty($line['location']))
-                                            <span class="font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">{{ \App\Models\Product::formatLocation($line['location']) }}</span>
+                                            <span class="text-[13px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded whitespace-nowrap">{{ \App\Models\Product::formatLocationHtml($line['location'], 4) }}</span>
                                         @else
                                             <span class="text-slate-300">—</span>
                                         @endif
@@ -814,8 +825,8 @@
                                     <td class="px-4 py-2.5 whitespace-nowrap">{{ $history->created_at->format('d/m/Y H:i') }}</td>
                                     <td class="px-4 py-2.5"><span class="{{ $scTypeColors[$history->type] ?? 'text-slate-400' }} font-bold">{{ $scTypeLabels[$history->type] ?? $history->type }}</span></td>
                                     <td class="px-4 py-2.5 font-mono text-[10px]">
-                                        @if(in_array($history->type, ['Sale','Cancel','Return','Delete']) && $history->reference_id && $history->reference_code)
-                                            <a href="{{ route('invoices.detail', $history->reference_id) }}" target="_blank" rel="noopener" class="hover:text-electric-blue hover:underline">{{ $history->reference_code }}</a>
+                                        @if($history->reference_url)
+                                            <a href="{{ $history->reference_url }}" target="_blank" rel="noopener" class="hover:text-electric-blue hover:underline">{{ $history->reference_code }}</a>
                                         @else
                                             {{ $history->reference_code ?: '-' }}
                                         @endif
