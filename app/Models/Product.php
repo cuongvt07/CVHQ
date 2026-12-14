@@ -243,7 +243,16 @@ class Product extends Model
                 $seen[$token] = $token;
             }
         }
-        return array_values($seen);
+        // "Giá treo" không bao giờ là thùng gốc: đưa thùng thật (D50...) lên đầu, giá treo xuống sau (giữ thứ tự còn lại).
+        $boxes  = array_values(array_filter($seen, fn($t) => !static::isShelf($t)));
+        $shelfs = array_values(array_filter($seen, fn($t) => static::isShelf($t)));
+        return array_merge($boxes, $shelfs);
+    }
+
+    /** Vị trí kiểu "giá treo" (trưng bày trên giá) — khác với thùng chứa hàng. */
+    public static function isShelf(?string $token): bool
+    {
+        return mb_stripos((string) $token, 'treo') !== false;
     }
 
     /** Chuẩn hóa để lưu: "d50 | D51,D52" -> "d50, D51, D52". */

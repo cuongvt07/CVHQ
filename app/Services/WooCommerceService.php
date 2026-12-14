@@ -184,32 +184,49 @@ class WooCommerceService
             if (count($batch) < 100) break;
         }
 
-        // 2) Duyệt SP admin có SKU, khớp với WC -> tính trạng thái mong muốn.
-        $updates = [];
-        $rows = [];
+        // 2) Gộp tồn theo "mã gốc": 1 sản phẩm có 2 mã SG/HN (ZTS-52 và TS-52) coi là MỘT.
+        //    Chi nhánh nào còn hàng thì vẫn là còn hàng -> tồn nhóm = tổng tồn các mã cùng mã gốc.
+        $groups = []; // key => ['stock' => int, 'skus' => [sku => stock]]
         \App\Models\Product::query()
             ->whereNotNull('sku')->where('sku', '!=', '')
             ->select(['id', 'sku', 'base_name', 'name', 'stock_quantity'])
-            ->chunk(500, function ($chunk) use (&$updates, &$rows, $wpBySku) {
+            ->chunk(500, function ($chunk) use (&$groups) {
                 foreach ($chunk as $prod) {
-                    $sku = strtoupper(trim((string) $prod->sku));
-                    if (!isset($wpBySku[$sku])) continue; // chỉ SKU có cả 2 bên
-                    $desired = ((int) $prod->stock_quantity) > 0 ? 'instock' : 'outofstock';
-                    $current = $wpBySku[$sku]['status'];
-                    $changed = $current !== $desired;
-                    if ($changed) {
-                        $updates[] = ['id' => $wpBySku[$sku]['id'], 'stock_status' => $desired];
-                    }
-                    $rows[] = [
-                        'sku'         => $prod->sku,
-                        'name'        => $prod->base_name ?: $prod->name,
-                        'admin_stock' => (int) $prod->stock_quantity,
-                        'wp_from'     => $current,
-                        'wp_to'       => $desired,
-                        'changed'     => $changed,
-                    ];
+                    $key = self::baseSku($prod->sku);
+                    $qty = max(0, (int) $prod->stock_quantity);
+                    $groups[$key]['name'] = $groups[$key]['name'] ?? ($prod->base_name ?: $prod->name);
+                    $groups[$key]['stock'] = ($groups[$key]['stock'] ?? 0) + $qty;
+                    $groups[$key]['skus'][strtoupper(trim((string) $prod->sku))] = $qty;
                 }
             });
+
+        // 3a) Mỗi SP trên WC (theo SKU của WC, có thể là mã HN hoặc mã Z) -> trạng thái theo tồn của CẢ NHÓM.
+        $updates = [];
+        $rows = [];
+        foreach ($wpBySku as $wpSku => $wp) {
+            $key = self::baseSku($wpSku);
+            if (!isset($groups[$key])) continue; // chỉ SKU có cả 2 bên
+            $g = $groups[$key];
+            $desired = $g['stock'] > 0 ? 'instock' : 'outofstock';
+            $current = $wp['status'];
+            $changed = $current !== $desired;
+            if ($changed) {
+                $updates[] = ['id' => $wp['id'], 'stock_status' => $desired];
+            }
+            $parts = [];
+            foreach ($g['skus'] as $sk => $q) {
+                $parts[] = $sk . ': ' . $q;
+            }
+            $rows[] = [
+                'sku'         => $wpSku,
+                'name'        => $g['name'],
+                'admin_stock' => $g['stock'],
+                'admin_detail'=> implode(' + ', $parts),
+                'wp_from'     => $current,
+                'wp_to'       => $desired,
+                'changed'     => $changed,
+            ];
+        }
 
         // 3) Cập nhật hàng loạt lên WC (chunk 100 theo /products/batch).
         foreach (array_chunk($updates, 100) as $chunk) {
@@ -222,6 +239,13 @@ class WooCommerceService
         }
 
         return ['ok' => true, 'matched' => count($rows), 'changed' => count($updates), 'rows' => $rows];
+    }
+
+    /** Mã gốc để gộp 2 mã SG/HN: bỏ chữ Z đầu mã SG (ZTS-52 -> TS-52), viết hoa. */
+    public static function baseSku(?string $sku): string
+    {
+        $sku = strtoupper(trim((string) $sku));
+        return (strlen($sku) > 1 && $sku[0] === 'Z') ? substr($sku, 1) : $sku;
     }
 
     /** Secret ký webhook (dùng để xác minh chữ ký khi WooCommerce bắn về). */

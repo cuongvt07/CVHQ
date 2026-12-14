@@ -80,7 +80,7 @@
                                 <tr class="{{ $r['changed'] ? 'bg-emerald-50/40' : '' }}">
                                     <td class="px-4 py-2 font-mono font-bold text-electric-blue whitespace-nowrap">{{ $r['sku'] }}</td>
                                     <td class="px-4 py-2 text-slate-700 truncate max-w-[220px]">{{ $r['name'] }}</td>
-                                    <td class="px-4 py-2 text-center font-bold {{ $r['admin_stock'] > 0 ? 'text-slate-700' : 'text-rose-500' }}">{{ $r['admin_stock'] }}</td>
+                                    <td class="px-4 py-2 text-center font-bold {{ $r['admin_stock'] > 0 ? 'text-slate-700' : 'text-rose-500' }}">{{ $r['admin_stock'] }}@if(!empty($r['admin_detail']) && str_contains($r['admin_detail'], '+'))<div class="text-[9px] font-medium text-slate-400 whitespace-nowrap">{{ $r['admin_detail'] }}</div>@endif</td>
                                     <td class="px-4 py-2">
                                         @if($r['changed'])
                                             <span class="text-slate-400">{{ $__stLabel($r['wp_from']) }}</span>

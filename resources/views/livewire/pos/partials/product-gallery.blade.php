@@ -61,11 +61,12 @@
                         </div>
                         {{-- Từng thùng: mã thùng + số lượng trong ô (thùng gốc in đậm) --}}
                         @if(!empty($product['boxes']))
-                            <div class="grid grid-cols-2 gap-1 mt-auto">
+                            <div class="grid grid-cols-2 gap-2 mt-auto pt-1">
                                 @foreach(array_slice($product['boxes'], 0, 4) as $__b)
-                                    <div class="flex items-center justify-between gap-1 rounded border px-1.5 py-0.5 text-[10px] leading-tight {{ $__b['qty'] > 0 ? 'border-slate-300 bg-white text-slate-700' : 'border-slate-200 bg-slate-50 text-slate-300' }}">
-                                        <span class="truncate {{ $__b['root'] ? 'font-black' : 'font-medium' }}">{{ $__b['code'] }}</span>
-                                        <span class="shrink-0 min-w-[1.25rem] text-center rounded border {{ $__b['qty'] > 0 ? 'border-slate-400' : 'border-slate-200' }} px-1 font-black">{{ $__b['qty'] }}</span>
+                                    <div class="flex items-center justify-between gap-1.5 rounded-lg border-2 px-2 py-1 text-[11px] leading-tight shadow-sm
+                                                {{ $__b['qty'] <= 0 ? 'border-dashed border-slate-200 bg-slate-50 text-slate-300 shadow-none' : ($__b['root'] ? 'border-electric-blue/60 bg-electric-blue/5 text-slate-800' : 'border-emerald-400 bg-emerald-50 text-slate-800') }}">
+                                        <span class="truncate {{ $__b['root'] ? 'font-black' : 'font-semibold' }}">{{ $__b['code'] }}</span>
+                                        <span class="shrink-0 min-w-[1.5rem] text-center rounded-md px-1.5 py-px font-black {{ $__b['qty'] > 0 ? 'bg-white border border-slate-400' : 'border border-slate-200' }}">{{ $__b['qty'] }}</span>
                                     </div>
                                 @endforeach
                             </div>

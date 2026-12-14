@@ -20,17 +20,20 @@
             this.tokens = this.parse(this.query);
             this.$watch('query', v => { if ((v || '') !== this.tokens.join(', ')) this.tokens = this.parse(v); });
         },
+        isShelf(t) { return (t || '').toLowerCase().includes('treo'); },
+        // Giá treo không bao giờ là thùng gốc: thùng thật lên đầu, giá treo xuống sau.
+        order(a) { return a.filter(t => !this.isShelf(t)).concat(a.filter(t => this.isShelf(t))); },
         parse(v) {
             const seen = {};
-            return (v || '').toString().split(/[,;|\n]+/).map(t => t.trim().toUpperCase()).filter(t => {
+            return this.order((v || '').toString().split(/[,;|\n]+/).map(t => t.trim().toUpperCase()).filter(t => {
                 if (!t) return false;
                 const k = t.toLowerCase();
                 if (seen[k]) return false;
                 seen[k] = 1;
                 return true;
-            });
+            }));
         },
-        sync() { this.query = this.tokens.join(', '); },
+        sync() { this.tokens = this.order(this.tokens); this.query = this.tokens.join(', '); },
         q() { return (this.qty && !Array.isArray(this.qty)) ? this.qty : {}; },
         qOf(code) { return parseInt(this.q()[code]) || 0; },
         setQ(code, v) { const n = Math.max(0, parseInt(v) || 0); this.qty = Object.assign({}, this.q(), { [code]: n }); },
@@ -51,6 +54,7 @@
         dropQ(code) { const c = Object.assign({}, this.q()); delete c[code]; this.qty = c; },
         remove(i) { const t = this.tokens.splice(i, 1)[0]; this.dropQ(t); this.sync(); },
         makeRoot(i) {
+            if (this.isShelf(this.tokens[i])) return;
             // Giữ nguyên số lượng từng thùng: thùng gốc cũ thành thùng phụ mang đúng phần tồn của nó.
             const oldRoot = this.tokens[0], oldRootQty = this.rootQty();
             const t = this.tokens.splice(i, 1)[0];
@@ -97,7 +101,7 @@
                                                      class="w-12 h-5 px-1 py-0 text-[11px] font-bold text-slate-800 bg-white border border-slate-200 rounded text-center focus:ring-0 focus:border-electric-blue"></template>
                     </span>
                 </template>
-                <button type="button" x-show="i > 0" @click.stop="makeRoot(i)" title="Đặt làm thùng gốc"
+                <button type="button" x-show="i > 0 && !isShelf(t)" @click.stop="makeRoot(i)" title="Đặt làm thùng gốc"
                         class="text-slate-300 hover:text-amber-500 leading-none px-0.5">★</button>
                 <button type="button" @click.stop="remove(i)" title="Bỏ thùng này"
                         class="text-slate-300 hover:text-rose-500 leading-none px-0.5">×</button>
