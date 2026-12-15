@@ -88,9 +88,8 @@
                         <span class="text-slate-400">· {{ $tr->items_count ?? 0 }} sản phẩm</span>
                     </div>
                     <div class="flex gap-2">
-                        <button wire:click.stop="editTransfer({{ $tr->id }})" class="flex-1 py-1.5 bg-slate-100 text-slate-700 text-xs font-bold rounded-lg hover:bg-slate-200 transition-colors">Mở</button>
                         <a href="{{ route('products.transfer.print', $tr->id) }}" target="_blank" onclick="event.stopPropagation()"
-                           class="px-3 py-1.5 bg-slate-100 text-slate-600 text-xs font-bold rounded-lg hover:bg-slate-200 transition-colors">In</a>
+                           class="flex-1 text-center px-3 py-1.5 bg-slate-100 text-slate-600 text-xs font-bold rounded-lg hover:bg-slate-200 transition-colors">In</a>
                         @if(!in_array($tr->status, ['completed', 'confirmed']))
                         <button wire:click.stop="deleteTransfer({{ $tr->id }})" wire:confirm="Xóa phiếu {{ $tr->code }}?{{ in_array($tr->status, ['shipping','received']) ? ' Tồn kho nguồn đã trừ sẽ được hoàn lại.' : '' }}"
                                 class="px-3 py-1.5 bg-rose-50 text-rose-500 text-xs font-bold rounded-lg hover:bg-rose-100 transition-colors">Xóa</button>
@@ -142,7 +141,6 @@
                             </td>
                             <td class="px-4 py-3">
                                 <div class="flex items-center justify-center gap-2">
-                                    <button wire:click.stop="editTransfer({{ $tr->id }})" class="text-xs font-bold text-electric-blue hover:underline">Mở</button>
                                     <a href="{{ route('products.transfer.print', $tr->id) }}" target="_blank" onclick="event.stopPropagation()"
                                        class="text-xs font-bold text-slate-500 hover:text-slate-900">In</a>
                                     @if(!in_array($tr->status, ['completed', 'confirmed']))
